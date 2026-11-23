@@ -128,3 +128,15 @@ class DiscoveryTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ReadOnlyPreviewTests(unittest.TestCase):
+    def test_preview_three_batch_without_orders(self):
+        from src.covered_call.read_only_preview import preview
+        result = preview(FakeBroker(), FakeResolver(), 3)
+        self.assertFalse(result["execution_enabled"])
+        self.assertEqual(len(result["plans"]), 1)
+        levels = result["plans"][0]["plan"]["batches"]
+        self.assertEqual([x["quantity"] for x in levels], [133, 133, 134])
+        self.assertEqual(levels[-1]["trigger_price"], "1194.00")
+        self.assertTrue(result["plans"][0]["manual_average_requires_history_verification"])
